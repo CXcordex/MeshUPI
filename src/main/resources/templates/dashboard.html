@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeshUPI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 10s infinite alternate ease-in-out;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #4f46e5; animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: #0ea5e9; animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 50%; width: 400px; height: 400px; background: #8b5cf6; animation-delay: -2s; transform: translate(-50%, -50%); }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(30px) scale(1.1); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1, h2, h3 { font-weight: 600; margin-bottom: 1rem; }
+        h1 { font-size: 2.5rem; text-align: center; margin-bottom: 2rem; background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        h2 { font-size: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; }
+
+        .text-muted { color: var(--text-muted); font-size: 0.9rem; }
+        .balance-text { font-size: 2rem; font-weight: 700; color: var(--success); font-family: monospace; }
+
+        /* Forms & Buttons */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.6);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: scale(1.02); }
+        
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--glass-border); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+        
+        .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        /* Auth Container */
+        #auth-container {
+            max-width: 400px;
+            margin: 10vh auto;
+        }
+        .auth-toggle { text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--primary); cursor: pointer; }
+        
+        /* Dashboard Container */
+        #dashboard-container { display: none; }
+        
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--glass-border); }
+        th { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-SETTLED { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .status-REJECTED, .status-INVALID { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .status-DUPLICATE_DROPPED { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        /* Devices */
+        .device {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .device.bridge { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); }
+        .packet-tag { font-family: monospace; font-size: 0.75rem; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; margin-right: 4px; }
+
+        /* Log */
+        #log-container {
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #a78bfa;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+        }
+        
+        .toast {
+            position: fixed; top: 20px; right: 20px; z-index: 1000;
+            padding: 1rem 1.5rem; border-radius: 8px; color: white;
+            transform: translateX(150%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast-error { background: var(--danger); }
+        .toast-success { background: var(--success); }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    
+    <div id="toast" class="toast"></div>
+
+    <div class="container">
+        
+        <!-- AUTHENTICATION -->
+        <div id="auth-container" class="glass-panel">
+            <h1>MeshUPI</h1>
+            
+            <div id="login-form">
+                <h2 style="border:none; text-align:center;">Welcome Back</h2>
+                <div class="form-group">
+                    <label>VPA (UPI ID)</label>
+                    <input type="text" id="login-vpa" placeholder="alice@demo">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" style="width:100%" onclick="login()">Login</button>
+                <div class="auth-toggle" onclick="toggleAuth('register')">Don't have an account? Register</div>
+            </div>
+            
+            <div id="register-form" style="display:none;">
+                <h2 style="border:none; text-align:center;">Create Account</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Alice Smith">
+                </div>
+                <div class="form-group">
+                    <label>VPA (Choose UPI ID)</label>
+                    <input type="text" id="reg-vpa" placeholder="alice@demo">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" style="width:100%" onclick="register()">Register</button>
+                <div class="auth-toggle" onclick="toggleAuth('login')">Already have an account? Login</div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard-container">
+            <div class="header-bar">
+                <div>
+                    <h2 style="border:none; margin:0; padding:0;">MeshUPI</h2>
+                    <span class="text-muted">Offline Payments</span>
+                </div>
+                <div style="display:flex; align-items:center; gap: 1rem;">
+                    <span id="user-greeting">Hello, User</span>
+                    <button class="btn-secondary" style="padding: 0.5rem 1rem; font-size:0.85rem;" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                
+                <!-- Left Column -->
+                <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                    
+                    <div class="glass-panel">
+                        <h2>Your Wallet</h2>
+                        <div style="margin: 1.5rem 0;">
+                            <div class="text-muted">Available Balance</div>
+                            <div class="balance-text" id="my-balance">₹0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h2>Send Money (Offline Mesh)</h2>
+                        <div class="form-group" style="margin-top:1rem;">
+                            <label>To VPA</label>
+                            <input type="text" id="send-to" placeholder="bob@demo">
+                        </div>
+                        <div class="grid-2" style="gap:1rem;">
+                            <div class="form-group">
+                                <label>Amount (₹)</label>
+                                <input type="number" id="send-amount" value="100">
+                            </div>
+                            <div class="form-group">
+                                <label>UPI PIN</label>
+                                <input type="password" id="send-pin" value="1234" maxlength="4">
+                            </div>
+                        </div>
+                        <button class="btn-primary" style="width:100%" onclick="sendPacket()">📤 Inject into Mesh</button>
+                    </div>
+                    
+                    <div class="glass-panel">
+                        <h2>Mesh Controls</h2>
+                        <p class="text-muted" style="margin-bottom:1rem;">Simulate the offline network and internet bridges.</p>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                            <button class="btn-secondary" onclick="gossip()">🔄 Gossip Round</button>
+                            <button class="btn-secondary" onclick="flushBridges()" style="background:rgba(16, 185, 129, 0.2); border-color:var(--success); color:#34d399;">📡 Bridge to 4G</button>
+                            <button class="btn-danger" onclick="resetMesh()">🗑 Reset Network</button>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <!-- Right Column -->
+                <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                    
+                    <div class="glass-panel">
+                        <h2>📡 Nearby Devices</h2>
+                        <div id="devices" style="margin-top:1rem; max-height:250px; overflow-y:auto;">
+                            <!-- Devices injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h2>🪵 Activity Log</h2>
+                        <div id="log-container" style="margin-top:1rem;"></div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Ledger -->
+            <div class="glass-panel" style="margin-top: 1.5rem;">
+                <h2>📜 Transaction Ledger</h2>
+                <div style="overflow-x:auto;">
+                    <table id="tx-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Hops</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    let currentUser = null;
+
+    // Toast Notification
+    function showToast(msg, type='success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = `toast toast-${type} show`;
+        setTimeout(() => toast.className = 'toast', 3000);
+    }
+
+    function log(msg) {
+        const el = document.getElementById('log-container');
+        el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n${el.textContent}`;
+    }
+
+    // Auth toggles
+    function toggleAuth(view) {
+        document.getElementById('login-form').style.display = view === 'login' ? 'block' : 'none';
+        document.getElementById('register-form').style.display = view === 'register' ? 'block' : 'none';
+    }
+
+    // API Calls
+    async function checkAuth() {
+        try {
+            const res = await fetch('/api/auth/me');
+            if (res.ok) {
+                const data = await res.json();
+                currentUser = data.vpa;
+                document.getElementById('user-greeting').innerText = `Hello, ${data.name || data.vpa}`;
+                document.getElementById('auth-container').style.display = 'none';
+                document.getElementById('dashboard-container').style.display = 'block';
+                refreshData();
+                setInterval(refreshData, 3000); // Start polling
+            } else {
+                document.getElementById('auth-container').style.display = 'block';
+                document.getElementById('dashboard-container').style.display = 'none';
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function login() {
+        const vpa = document.getElementById('login-vpa').value;
+        const pass = document.getElementById('login-pass').value;
+        
+        const params = new URLSearchParams();
+        params.append('username', vpa);
+        params.append('password', pass);
+
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: params
+        });
+
+        if (res.ok) {
+            showToast('Login successful!');
+            checkAuth();
+        } else {
+            showToast('Invalid credentials', 'error');
+        }
+    }
+
+    async function register() {
+        const name = document.getElementById('reg-name').value;
+        const vpa = document.getElementById('reg-vpa').value;
+        const pass = document.getElementById('reg-pass').value;
+
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, vpa, password: pass})
+        });
+
+        if (res.ok) {
+            showToast('Registration successful! Please login.');
+            toggleAuth('login');
+        } else {
+            const data = await res.json();
+            showToast(data.error || 'Registration failed', 'error');
+        }
+    }
+
+    async function logout() {
+        await fetch('/api/auth/logout', {method: 'POST'});
+        currentUser = null;
+        window.location.reload();
+    }
+
+    // Dashboard Data
+    async function refreshData() {
+        if (!currentUser) return;
+
+        // Balances
+        const accs = await fetch('/api/accounts').then(r => r.json());
+        const myAcc = accs.find(a => a.vpa === currentUser);
+        if (myAcc) {
+            document.getElementById('my-balance').innerText = `₹${parseFloat(myAcc.balance).toFixed(2)}`;
+        }
+
+        // Mesh state
+        const m = await fetch('/api/mesh/state').then(r => r.json());
+        document.getElementById('devices').innerHTML = m.devices.map(d => `
+            <div class="device ${d.hasInternet ? 'bridge' : ''}">
+                <div>
+                    <strong>${d.deviceId}</strong>
+                    <span style="font-size:0.75rem; color:${d.hasInternet ? '#34d399' : '#94a3b8'}; margin-left:8px;">
+                        ${d.hasInternet ? '🌐 4G Bridge' : '🚫 Offline'}
+                    </span>
+                </div>
+                <div style="font-size:0.85rem; color:#94a3b8;">${d.packetCount} packets</div>
+            </div>
+        `).join('');
+
+        // Transactions
+        const txs = await fetch('/api/transactions').then(r => r.json());
+        document.querySelector('#tx-table tbody').innerHTML = txs.map(t => `
+            <tr>
+                <td style="font-family:monospace; font-size:0.8rem;">#${t.id}</td>
+                <td>${t.senderVpa === currentUser ? '<strong>You</strong>' : t.senderVpa}</td>
+                <td>${t.receiverVpa === currentUser ? '<strong>You</strong>' : t.receiverVpa}</td>
+                <td style="font-family:monospace; color:#34d399;">₹${parseFloat(t.amount).toFixed(2)}</td>
+                <td><span class="status-badge status-${t.status}">${t.status}</span></td>
+                <td>${t.hopCount}</td>
+                <td style="font-size:0.85rem; color:#94a3b8;">${new Date(t.settledAt).toLocaleTimeString()}</td>
+            </tr>
+        `).join('');
+    }
+
+    // Actions
+    async function sendPacket() {
+        const body = {
+            senderVpa: currentUser,
+            receiverVpa: document.getElementById('send-to').value,
+            amount: parseFloat(document.getElementById('send-amount').value),
+            pin: document.getElementById('send-pin').value,
+            ttl: 5,
+            startDevice: 'phone-alice' // In real app, this is determined by user's actual device ID
+        };
+        const r = await fetch('/api/demo/send', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        }).then(r => r.json());
+        log(`📤 Encrypted ₹${body.amount} for ${body.receiverVpa}. Packet injected.`);
+        showToast('Packet injected into mesh network');
+        refreshData();
+    }
+
+    async function gossip() {
+        const r = await fetch('/api/mesh/gossip', {method: 'POST'}).then(r => r.json());
+        log(`🔄 Gossip: ${r.transfers} transfers across mesh.`);
+        refreshData();
+    }
+
+    async function flushBridges() {
+        const r = await fetch('/api/mesh/flush', {method: 'POST'}).then(r => r.json());
+        log(`📡 Bridge Uploads: ${r.uploadsAttempted} attempted.`);
+        showToast('Bridge devices uploaded packets to 4G');
+        refreshData();
+    }
+
+    async function resetMesh() {
+        await fetch('/api/mesh/reset', {method: 'POST'});
+        log('🗑 Network reset.');
+        showToast('Mesh network cleared');
+        refreshData();
+    }
+
+    // Init
+    checkAuth();
+</script>
+</body>
+</html>
